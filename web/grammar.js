@@ -79,7 +79,7 @@ export const rules = {
     ],
   },
   'Present Perfect Continuous': {
-    description: 'Действие началось раньше и всё ещё длится или только что закончилось.',
+    description: 'Ещё идёт или только что закончилось.',
     markers: ['since Monday', 'for an hour', 'lately'],
     tips: [
       'He, she, it → <b>has been</b><br>I, you, we, they → <b>have been</b>',
