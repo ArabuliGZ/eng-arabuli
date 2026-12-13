@@ -55,7 +55,7 @@ export const rules = {
     ],
   },
   'Present Perfect': {
-    description: 'Прошлое действие связано с настоящим. Важен результат или опыт.',
+    description: 'Сейчас важен результат или опыт.',
     markers: ['already', 'just', 'yet', 'ever'],
     tips: [
       'He, she, it → <b>has</b><br>I, you, we, they → <b>have</b>',
