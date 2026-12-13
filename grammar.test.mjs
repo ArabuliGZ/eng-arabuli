@@ -45,6 +45,20 @@ test('Обычный глагол, связка и модальный глаго
   assert.deepEqual(rows({ subject: 0, kind: 'modal' }), ['I can swim.', 'I cannot swim.', 'Can I swim?']);
 });
 
+test('В схеме can и not разделены, в тексте cannot пишется слитно', () => {
+  for (const subject of pronouns.keys()) {
+    for (let example = 0; example < 4; example++) {
+      const { rows } = view({ kind: 'modal', subject, example });
+      const { parts, english } = rows[1];
+      assert.deepEqual(parts.slice(1, 3).map(p => [p.word, p.role]), [['can', 'modal'], ['not', 'negative']]);
+      assert.equal(english, rows[0].english.replace(' can ', ' cannot '));
+    }
+  }
+  assert.equal(rows({ kind: 'modal', modal: 'must' })[1], 'She must not swim.');
+  assert.equal(rows({ kind: 'modal', modal: 'should' })[1], 'She should not swim.');
+  assert.equal(rows({ kind: 'modal', time: 'Past' })[1], 'She could not swim.');
+});
+
 test('Вопросительное слово заменяет только нужный блок', () => {
   assert.equal(ask({}, 'When'), 'When does she play tennis?');
   assert.equal(ask({}, 'What'), 'What does she play?');
@@ -91,7 +105,8 @@ test('Все переключатели сохраняют три схемы и 
           for (const row of result.rows) {
             assert.doesNotMatch(row.english + row.russian, /undefined|null|will can|do can|does can/i);
             assert.ok(row.parts.every(p => p.word && p.info && p.label));
-            assert.equal(row.parts.map(p => p.word).join(' ') + row.punctuation, row.english);
+            const words = row.parts.map(p => p.word).join(' ');
+            assert.equal(words.replace(' can not ', ' cannot ') + row.punctuation, row.english);
           }
         }
       }

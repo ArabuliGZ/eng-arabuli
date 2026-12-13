@@ -263,7 +263,7 @@ function beGuide(time) {
 
 function modalGuide(modal) {
   const definitions = {
-    can: ['Can', 'Умение или возможность в настоящем.', 'cannot', 'can’t'],
+    can: ['Can', 'Умение или возможность в настоящем.', 'can + not → cannot', 'can’t'],
     could: ['Could', 'Умение или возможность в прошлом.', 'could not', 'couldn’t'],
     should: ['Should', 'Совет или рекомендация.', 'should not', 'shouldn’t'],
     must: ['Must', 'Обязанность или строгий запрет.', 'must not', 'mustn’t'],
@@ -435,7 +435,8 @@ function modalClause({ sample, modal }, { s, negative, word, subjectQuestion, ac
 function negate(heads) {
   const first = heads[0].word;
   if (first === 'can') {
-    return [part('negative', 'cannot', 'can + not', 'Полную форму cannot пишем слитно. Сокращение — can’t.')];
+    const not = part('negative', 'not', 'Частица', 'В схеме can и not показаны отдельно. В предложении пишем cannot или can’t.');
+    return [heads[0], { ...not, joinPrevious: true }];
   }
   const short = first === 'am' ? 'I am not → I’m not' : first + ' not → ' + shortForms[first];
   const not = part('negative', 'not', 'Частица', 'Ставим not сразу после ' + first + '. Сокращённая форма — ' + short + '.');
@@ -472,7 +473,7 @@ function sentence(ctx, index) {
   return {
     title: ['Утверждение', 'Отрицание', 'Вопрос'][index],
     parts, punctuation,
-    english: parts.map(token => token.word).join(' ') + punctuation,
+    english: parts.map((token, i) => (i && !token.joinPrevious ? ' ' : '') + token.word).join('') + punctuation,
     russian: capitalize(ru) + punctuation,
   };
 }
