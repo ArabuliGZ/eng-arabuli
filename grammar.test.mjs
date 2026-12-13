@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { forms, lesson, pronouns, times } from './web/grammar.js';
+
+const view = options => lesson({ time: 'Present', form: 'Simple', ...options });
+const rows = options => view(options).rows.map(row => row.english);
+const ask = (options, word) => rows({
+  ...options, question: word ? 'special' : 'subject', word,
+})[2];
+
+test('Обычный глагол, связка и модальный глагол образуют вопрос по-разному', () => {
+  assert.deepEqual(rows({ subject: 0 }), ['I play tennis.', 'I do not play tennis.', 'Do I play tennis?']);
+  assert.deepEqual(rows({ subject: 0, kind: 'be' }), ['I am a teacher.', 'I am not a teacher.', 'Am I a teacher?']);
+  assert.deepEqual(rows({ subject: 0, kind: 'modal' }), ['I can swim.', 'I cannot swim.', 'Can I swim?']);
+});
+
+test('Вопросительное слово заменяет только нужный блок', () => {
+  assert.equal(ask({}, 'When'), 'When does she play tennis?');
+  assert.equal(ask({}, 'What'), 'What does she play?');
+  assert.equal(ask({ subject: 6 }), 'Who plays tennis?');
+  assert.equal(ask({ subject: 0, time: 'Past', example: 1 }), 'Who drank coffee?');
+  assert.equal(ask({ time: 'Past', example: 1 }, 'What'), 'What did she drink?');
+  assert.equal(ask({ subject: 6, form: 'Continuous' }), 'Who is playing tennis?');
+  assert.equal(ask({ subject: 0, form: 'Continuous' }, 'What'), 'What am I playing?');
+  assert.equal(ask({ form: 'Perfect Continuous' }, 'How long'), 'How long has she been waiting?');
+});
+
+test('To be согласуется с подлежащим и образует вопросы без do', () => {
+  const be = { kind: 'be', subject: 6, time: 'Past' };
+  assert.deepEqual(rows(be), ['They were teachers.', 'They were not teachers.', 'Were they teachers?']);
+  assert.equal(ask(be), 'Who was a teacher?');
+  assert.equal(ask({ ...be, example: 1 }, 'Where'), 'Where were they?');
+  assert.equal(ask({ ...be, time: 'Future', example: 1 }, 'Where'), 'Where will they be?');
+});
+
+test('Модальные глаголы и возможность в будущем', () => {
+  const modal = { kind: 'modal' };
+  assert.equal(ask(modal), 'Who can swim?');
+  assert.equal(ask(modal, 'Where'), 'Where can she swim?');
+  assert.equal(ask({ ...modal, modal: 'should', example: 1 }, 'What'), 'What should she play?');
+  assert.equal(view({ ...modal, modal: 'must' }).rows[1].russian, 'Ей нельзя плавать.');
+  assert.equal(rows({ ...modal, time: 'Past' })[2], 'Could she swim?');
+  assert.equal(rows({ ...modal, time: 'Future' })[2], 'Will she be able to swim?');
+});
+
+test('Все переключатели сохраняют три схемы и меняют только нужную строку', () => {
+  for (const time of Object.keys(times)) for (const form of forms) {
+    const kinds = form === 'Simple' ? ['regular', 'be', 'modal'] : ['regular'];
+    for (const kind of kinds) for (const subject of pronouns.keys()) {
+      for (let example = 0; example < 7; example++) {
+        const options = { time, form, kind, subject, example };
+        const original = view(options);
+        for (const word of [null, ...original.words]) {
+          const result = view({ ...options, question: word ? 'special' : 'subject', word });
+          assert.equal(result.rows.length, 3);
+          assert.deepEqual(result.rows.slice(0, 2), original.rows.slice(0, 2));
+          const question = result.rows[2];
+          assert.equal(question.parts[0].role, word ? 'wh' : 'subject');
+          assert.equal(question.parts.filter(p => p.role === 'subject').length, 1);
+          for (const row of result.rows) {
+            assert.doesNotMatch(row.english + row.russian, /undefined|null|will can|do can|does can/i);
+            assert.ok(row.parts.every(p => p.word && p.info && p.label));
+            assert.equal(row.parts.map(p => p.word).join(' ') + row.punctuation, row.english);
+          }
+        }
+      }
+    }
+  }
+});

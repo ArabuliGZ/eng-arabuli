@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Времена · English Grammar</title>
+  <link rel="icon" type="image/svg+xml" href="./book.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.6 2.3"/></symbol>
+    <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="verb-type" viewBox="0 0 24 24"><path d="M4 5h16M8 5l4 14 4-14M8 19h8"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2.5C11.3 6 12 18 18 18h3m-3-3 3 3-3 3M3 18h2.5c2.1 0 3.4-1.6 4.7-3.5m3.6-5.3C15.2 7.3 16.3 6 18 6h3m-3-3 3 3-3 3"/></symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3.2-3-3.7-3-7.4a6 6 0 1 1 12 0c0 3.7-3 4.2-3 7.4z" fill="#ffda88"/><path d="M10 20h4m-3 2h2m-1-5v-5l-1.5-1.5m1.5 1.5 1.5-1.5M3 4l1 1M1 10h1m20 0h1m-3-5 1-1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12.5" height="13" rx="2.5"/><path d="M5.5 16H5a2.5 2.5 0 0 1-2.5-2.5V5A2.5 2.5 0 0 1 5 2.5h8.5A2.5 2.5 0 0 1 16 5v.5"/></symbol>
+  </svg>
+
+  <header class="topbar panel">
+    <div class="brand" lang="en"><img src="./book.svg" width="40" height="40" alt="">English Grammar</div>
+    <span class="section-title"><svg class="icon"><use href="#grid"/></svg>Времена</span>
+  </header>
+
+  <main>
+    <div id="workspace">
+      <aside>
+        <div class="picker panel">
+          <section aria-labelledby="time-label">
+            <h2 id="time-label"><svg class="icon"><use href="#clock"/></svg>Время</h2>
+            <div class="choices" id="times" role="group" aria-labelledby="time-label"></div>
+          </section>
+          <section aria-labelledby="form-label">
+            <h2 id="form-label"><svg class="icon"><use href="#stack"/></svg>Форма</h2>
+            <div class="choices" id="forms" role="group" aria-labelledby="form-label"></div>
+          </section>
+          <section id="kind-picker" aria-labelledby="kind-label">
+            <h2 id="kind-label"><svg class="icon"><use href="#verb-type"/></svg>Тип глагола</h2>
+            <div class="choices" id="kinds" role="group" aria-labelledby="kind-label"></div>
+            <div id="modals" class="switch" role="group" aria-label="Модальный глагол" hidden></div>
+          </section>
+        </div>
+        <section class="tip panel">
+          <h2><svg class="icon"><use href="#bulb"/></svg>Запомни</h2>
+          <div id="rule"></div>
+        </section>
+      </aside>
+      <article>
+        <header class="overview panel">
+          <div class="summary">
+            <h1 id="tense" lang="en" aria-live="polite"></h1>
+            <p id="description"></p>
+            <div id="markers" lang="en" aria-label="Слова-маркеры"></div>
+          </div>
+          <div id="timeline"></div>
+        </header>
+        <section class="patterns panel" aria-label="Схемы предложений">
+          <div class="toolbar">
+            <div class="subject-picker">
+              <span id="subject-label">Подлежащее</span>
+              <div id="subjects" role="group" aria-labelledby="subject-label"></div>
+            </div>
+            <button class="secondary" id="example"><svg class="icon"><use href="#shuffle"/></svg>Другой пример</button>
+          </div>
+          <div id="sentences" aria-live="polite"></div>
+        </section>
+      </article>
+    </div>
+    <noscript>Включите JavaScript в браузере, чтобы пользоваться схемами.</noscript>
+  </main>
+
+  <div id="definition" popover="auto"></div>
+  <div id="status" role="status" hidden></div>
+</body>
+</html>
