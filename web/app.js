@@ -22,10 +22,9 @@ function choices(parent, field, options, label) {
   const group = $(parent);
   group.dataset.field = field;
   group.replaceChildren();
-  options.forEach((value, i) => {
+  options.forEach(key => {
     const button = document.createElement('button');
-    const key = field === 'subject' ? i : value;
-    button.innerHTML = label ? label(value) : value;
+    button.innerHTML = label ? label(key) : key;
     button.dataset.value = key;
     button.onclick = () => {
       if (field === 'kind' && key !== state.kind) state.example = 0;
@@ -40,7 +39,28 @@ choices('#times', 'time', Object.keys(times), time => '<span>' + times[time] + '
 choices('#forms', 'form', forms, form => '<span lang="en">' + form + '</span>' + icon('check'));
 choices('#kinds', 'kind', Object.keys(kinds), key => '<span>' + kinds[key] + '</span><small lang="en"></small>');
 choices('#modals', 'modal', ['can', 'should', 'must']);
-choices('#subjects', 'subject', pronouns, word => '<span lang="en">' + word + '</span>');
+choices('#subjects', 'subject', [...pronouns.keys()], key => '<span lang="en">' + pronouns[key] + '</span>');
+const subjectButtons = [...$('#subjects').children];
+
+function renderSubjectGroups(groups) {
+  const picker = $('#subjects');
+  const layout = groups.map(group => group.label).join('|');
+  if (picker.dataset.layout === layout) return;
+  picker.dataset.layout = layout;
+  picker.replaceChildren(...groups.map(({ label, subjects }) => {
+    const frame = document.createElement('div');
+    frame.className = 'subject-group';
+    frame.setAttribute('role', 'group');
+    frame.setAttribute('aria-label', label);
+    frame.style.gridColumn = 'span ' + subjects.length;
+    const caption = document.createElement('span');
+    caption.className = 'agreement';
+    caption.lang = 'en';
+    caption.textContent = label;
+    frame.append(caption, ...subjects.map(index => subjectButtons[index]));
+    return frame;
+  }));
+}
 $('#example').onclick = () => {
   state.example++;
   render();
@@ -169,6 +189,7 @@ function renderSentences(rows) {
 function render() {
   const view = lesson(state);
   state.word = view.word;
+  renderSubjectGroups(view.subjectGroups);
   renderSentences(view.rows);
   if (!$('#questions').children.length) {
     choices('#questions', 'question', Object.keys(questions), key => questions[key]);
@@ -187,7 +208,7 @@ function render() {
   };
   document.querySelectorAll('#kinds small').forEach((el, i) => { el.textContent = hints[state.time][i]; });
   for (const group of document.querySelectorAll('[data-field]')) {
-    for (const button of group.children) {
+    for (const button of group.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', button.dataset.value === String(state[group.dataset.field]));
     }
   }

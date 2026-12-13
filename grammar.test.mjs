@@ -8,6 +8,37 @@ const ask = (options, word) => rows({
   ...options, question: word ? 'special' : 'subject', word,
 })[2];
 
+test('Рамки показывают согласование глагола с подлежащим', () => {
+  const groups = options => view(options).subjectGroups.map(({ label, subjects }) =>
+    [label, subjects.map(s => pronouns[s]).join(' ')]);
+  assert.deepEqual(groups({}), [['V₁ + s/es · does', 'He She It'], ['V₁ · do', 'I You We They']]);
+  for (const options of [{ kind: 'be' }, { form: 'Continuous' }]) {
+    assert.deepEqual(groups(options), [['is', 'He She It'], ['am', 'I'], ['are', 'You We They']]);
+    assert.deepEqual(groups({ ...options, time: 'Past' }), [['was', 'He She It I'], ['were', 'You We They']]);
+  }
+  assert.deepEqual(groups({ form: 'Perfect' }), [['has', 'He She It'], ['have', 'I You We They']]);
+  assert.deepEqual(groups({ form: 'Perfect Continuous' }), [['has been', 'He She It'], ['have been', 'I You We They']]);
+  assert.deepEqual(groups({ time: 'Past' }), [['V₂ · did', 'He She It I You We They']]);
+  for (const modal of ['can', 'must', 'should']) {
+    assert.deepEqual(groups({ kind: 'modal', modal }), [[modal, 'He She It I You We They']]);
+  }
+});
+
+test('Порядок местоимений постоянный, подписи совпадают с глаголами в вопросе', () => {
+  for (const time of Object.keys(times)) for (const form of forms) {
+    for (const kind of form === 'Simple' ? ['regular', 'be', 'modal'] : ['regular']) {
+      const groups = view({ time, form, kind }).subjectGroups;
+      const order = groups.flatMap(group => group.subjects.map(s => pronouns[s]));
+      assert.equal(order.join(' '), 'He She It I You We They');
+      for (const group of groups) for (const subject of group.subjects) {
+        const { rows } = view({ time, form, kind, subject });
+        const verbs = rows[2].parts.filter(p => ['aux', 'modal', 'link'].includes(p.role));
+        assert.equal(verbs.map(p => p.word).join(' ').toLowerCase(), group.label.split(' · ').at(-1));
+      }
+    }
+  }
+});
+
 test('Обычный глагол, связка и модальный глагол образуют вопрос по-разному', () => {
   assert.deepEqual(rows({ subject: 0 }), ['I play tennis.', 'I do not play tennis.', 'Do I play tennis?']);
   assert.deepEqual(rows({ subject: 0, kind: 'be' }), ['I am a teacher.', 'I am not a teacher.', 'Am I a teacher?']);

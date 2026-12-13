@@ -69,10 +69,14 @@ aside, article { display: grid; align-content: start; gap: 16px; min-width: 0 }
 .toolbar { padding: 16px var(--pad); justify-content: space-between; gap: 16px }
 .subject-picker { gap: 17px }
 #subject-label { font-weight: 600; font-size: 14px }
-#subjects { display: flex; gap: 2px; padding: 4px; background: #f2f4f7; border-radius: 10px }
-#subjects button { height: 32px; padding: 0 12px; min-width: 37px; border-radius: 7px; color: #566174; font-size: 14px }
-#subjects button:hover { color: var(--ink); background: #e7eaf0 }
-#subjects [aria-pressed=true] { background: #fff; color: #b6510b; font-weight: 680; box-shadow: 0 1px 4px #19263926, 0 0 0 1px #19263906 }
+#subjects { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; width: min(47cqi, 425px); padding-top: 5px }
+.subject-group { display: grid; grid-template-columns: subgrid; position: relative; border-radius: 10px; padding: 8px 0 4px; box-shadow: inset 0 0 0 1px #cdd5e0 }
+.agreement { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; padding: 0 5px; background: white; font-size: 11.5px; line-height: 1.15; font-weight: 600; color: var(--muted) }
+.subject-group:has([aria-pressed=true]) { box-shadow: inset 0 0 0 1px #ed9f57 }
+.subject-group:has([aria-pressed=true]) .agreement { color: #a74d10 }
+#subjects button { height: 28px; min-width: 0; margin-inline: 4px; border-radius: 6px; color: #455163; font-size: 14px }
+#subjects button:hover { color: var(--ink); background: var(--soft) }
+#subjects [aria-pressed=true] { background: #ffecd7; color: var(--brown); font-weight: 680 }
 .sentence { padding: 18px var(--pad) 19px; border-top: 1px solid var(--line) }
 .row-title { justify-content: space-between; gap: 6px }
 .sentence .row-title { height: 26px; margin-bottom: 13px }
@@ -125,7 +129,7 @@ aside, article { display: grid; align-content: start; gap: 16px; min-width: 0 }
 @container (max-width: 810px) {
   .toolbar, .sentence { --pad: 20px }
   .subject-picker { gap: 10px }
-  #subjects button { padding: 0 9px; min-width: 28px }
+  #subjects { width: min(51cqi, 370px); gap: 6px; grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 1.24fr) }
   .block { padding-inline: 9px }
   .block span { font-size: 12px }
   .structure { --gap: 3.3cqi }
@@ -141,6 +145,7 @@ aside, article { display: grid; align-content: start; gap: 16px; min-width: 0 }
 }
 @container (max-width: 690px) {
   #subject-label { display: none }
+  #subjects { width: min(58cqi, 370px) }
   .block { min-width: 15cqi; padding: 9px 11px; min-height: 63px }
   .block strong { font-size: 19px }
   .block span { font-size: 11px }
@@ -153,8 +158,9 @@ aside, article { display: grid; align-content: start; gap: 16px; min-width: 0 }
   #subject-label { display: block; line-height: 32px }
   #example { position: absolute; right: 14px; min-height: 32px; font-size: 12.5px; padding: 0 9px }
   #example .icon { width: 15px }
-  #subjects { justify-content: space-between; width: 100% }
-  #subjects button { flex: 1; min-width: 0; padding: 0 4px }
+  #subjects { width: 100%; margin-top: 3px }
+  #subjects button { height: 32px; margin-inline: 2px; font-size: clamp(12px, 3.65cqi, 14px) }
+  .agreement { padding-inline: 3px; font-size: 11px }
   .sentence { padding: 15px 14px }
   .sentence .row-title { margin-bottom: 11px }
   .sentence h2 { font-size: 15px }

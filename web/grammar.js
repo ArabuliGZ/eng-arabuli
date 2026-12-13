@@ -4,6 +4,10 @@ export const pronouns = ['I', 'You', 'He', 'She', 'It', 'We', 'They'];
 const translations = ['Я', 'Ты', 'Он', 'Она', 'Оно', 'Мы', 'Они'];
 const beNow = ['am', 'are', 'is', 'is', 'is', 'are', 'are'];
 const beThen = ['was', 'were', 'was', 'was', 'was', 'were', 'were'];
+const beTips = {
+  Present: 'He, she, it → <b>is</b><br>I → <b>am</b><br>You, we, they → <b>are</b>',
+  Past: 'He, she, it, I → <b>was</b><br>You, we, they → <b>were</b>',
+};
 
 export const rules = {
   'Present Simple': {
@@ -34,7 +38,7 @@ export const rules = {
     description: 'Действие происходит сейчас или в этот период.',
     markers: ['now', 'right now', 'at the moment'],
     tips: [
-      'I → <b>am</b><br>He, she, it → <b>is</b><br>You, we, they → <b>are</b>',
+      beTips.Present,
       'В <b>She is teaching</b> глагол <b>is</b> помогает образовать Continuous. В <b>She is a teacher</b> это связка (Simple → To be).',
     ],
   },
@@ -42,7 +46,7 @@ export const rules = {
     description: 'Действие длилось в определённый момент в прошлом.',
     markers: ['at 5 yesterday', 'while', 'when'],
     tips: [
-      'I, he, she, it → <b>was</b><br>You, we, they → <b>were</b>',
+      beTips.Past,
       'К основному глаголу добавляем <b>-ing</b>.',
     ],
   },
@@ -180,6 +184,43 @@ const isThird = s => s >= 2 && s <= 4;
 const asBase = (verb, info) => ({ ...part('verb', verb, 'Глагол', info), formula: 'V₁' });
 const tenseName = ctx => ctx.time + ' ' + ctx.form;
 
+function beForms(time, s) {
+  if (time === 'Future') return ['will', 'be'];
+  return [time === 'Present' ? beNow[s] : beThen[s]];
+}
+
+// Keep I between the two triples. It can join either one (was / do)
+// or stand alone (am), without moving any of the pronoun buttons.
+const subjectOrder = ['He', 'She', 'It', 'I', 'You', 'We', 'They'].map(word => pronouns.indexOf(word));
+
+function auxiliaries(time, form, s) {
+  const future = time === 'Future';
+  if (form === 'Simple') {
+    if (future) return ['will'];
+    if (time === 'Past') return ['did'];
+    return [isThird(s) ? 'does' : 'do'];
+  }
+  if (form === 'Continuous') return beForms(time, s);
+  const verbs = future ? ['will', 'have'] : [time === 'Past' ? 'had' : isThird(s) ? 'has' : 'have'];
+  if (form === 'Perfect Continuous') verbs.push('been');
+  return verbs;
+}
+
+function subjectGroups({ kind, modal, time, form }) {
+  const labels = { do: 'V₁ · do', does: 'V₁ + s/es · does', did: 'V₂ · did' };
+  const groups = [];
+  for (const s of subjectOrder) {
+    let verbs;
+    if (kind === 'modal') verbs = modal === 'able' ? 'will be able to' : modal;
+    else if (kind === 'be') verbs = beForms(time, s).join(' ');
+    else verbs = auxiliaries(time, form, s).join(' ');
+    const label = labels[verbs] ?? verbs;
+    if (groups.at(-1)?.label !== label) groups.push({ label, subjects: [] });
+    groups.at(-1).subjects.push(s);
+  }
+  return groups;
+}
+
 function pickExample({ kind, form, subject, example }) {
   const thing = subject === 4;
   let pool;
@@ -211,15 +252,12 @@ function beGuide(time) {
   const present = time === 'Present';
   const future = time === 'Future';
   const forms = present ? ['am', 'is', 'are'] : future ? ['will be', 'will not be'] : ['was', 'were'];
-  const agreement = present
-    ? 'I → <b>am</b><br>He, she, it → <b>is</b><br>You, we, they → <b>are</b>'
-    : 'I, he, she, it → <b>was</b><br>You, we, they → <b>were</b>';
   return {
     description: 'Профессия, местонахождение или состояние.',
     markers: forms,
     tips: future
       ? ['В будущем используем <b>will be</b>. В вопросе переносим вперёд только <b>will</b>.']
-      : [agreement, 'Ставим <b>not</b> после связки. <b>' + (present ? 'Do и does' : 'Did') + '</b> не нужны.'],
+      : [beTips[time], 'Ставим <b>not</b> после связки. <b>' + (present ? 'Do и does' : 'Did') + '</b> не нужны.'],
   };
 }
 
@@ -282,14 +320,13 @@ function regularClause({ sample, time, form }, row) {
   const perfect = form === 'Perfect';
   const timed = form === 'Perfect Continuous';
   const singular = isThird(s);
-  let helpers = [];
+  const noHelper = form === 'Simple' && !future && !negative && !invert;
+  const helpers = noHelper ? [] : auxiliaries(time, form, s);
   let verb = base;
   let formula = 'V₁';
   let info = 'V₁ — начальная форма без to. После do, does, did или will окончание не добавляем.';
-  if (form === 'Simple') {
-    if (future) helpers = ['will'];
-    else if (negative || invert) helpers = [present ? (singular ? 'does' : 'do') : 'did'];
-    else if (!present) {
+  if (noHelper) {
+    if (!present) {
       verb = past;
       formula = 'V₂';
       info = 'V₂ — вторая форма глагола. У правильных глаголов она заканчивается на -ed. Формы неправильных глаголов нужно запомнить.';
@@ -300,13 +337,7 @@ function regularClause({ sample, time, form }, row) {
     } else {
       info = 'С I, you, we, they в Present Simple берём начальную форму глагола без to.';
     }
-  } else {
-    if (form === 'Continuous') {
-      helpers = future ? ['will', 'be'] : [present ? beNow[s] : beThen[s]];
-    } else {
-      helpers = future ? ['will', 'have'] : [present ? (singular ? 'has' : 'have') : 'had'];
-      if (timed) helpers.push('been');
-    }
+  } else if (form !== 'Simple') {
     verb = perfect ? participle : ing;
     formula = perfect ? 'V₃' : 'V-ing';
     info = perfect
@@ -349,7 +380,7 @@ function regularClause({ sample, time, form }, row) {
 function beClause({ time, sample }, { s, negative, question, word, actorRu }) {
   const present = time === 'Present';
   const future = time === 'Future';
-  const be = present ? beNow[s] : future ? 'be' : beThen[s];
+  const be = beForms(time, s).at(-1);
   const link = part('link', be, 'Связка', 'Форма to be связывает подлежащее с профессией, признаком или местом. В Present и Past Simple сама связка образует вопрос и отрицание.');
   const heads = future ? [aux('will'), link] : [link];
   const location = sample === 'home' || sample === 'outside';
@@ -457,7 +488,7 @@ export function lesson(options) {
   const guide = guideFor(ctx);
   ctx.hint = guide.hint?.replace(/<\/?b>/g, '');
   return {
-    ...guide, words, word: ctx.word,
+    ...guide, words, word: ctx.word, subjectGroups: subjectGroups(ctx),
     rows: [0, 1, 2].map(index => sentence(ctx, index)),
   };
 }
